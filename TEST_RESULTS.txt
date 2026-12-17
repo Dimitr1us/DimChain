@@ -1,0 +1,16 @@
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+LEDGER TEST OK: SHA-256, ECDSA, Merkle, PoW, balances, fees, replay, halving, persistence, invalid data
+MPI TEST OK: ranks=1 nonce=9576 attempts=9577 rate=154655.4 H/s
+Rank attempts: [9577]
+MPI CANCEL OK
+SIMULATION OK: 1 ranks
+MPI TEST OK: ranks=4 nonce=9576 attempts=14683 rate=7976094.0 H/s
+Rank attempts: [2395, 4096, 4096, 4096]
+MPI CANCEL OK
+SIMULATION OK: 4 ranks
+MPI TEST OK: ranks=8 nonce=9576 attempts=29870 rate=10574937.4 H/s
+Rank attempts: [1198, 4096, 4096, 4096, 4096, 4096, 4096, 4096]
+MPI CANCEL OK
+SIMULATION OK: 8 ranks
