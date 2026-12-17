@@ -5,6 +5,9 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
+import javax.swing.plaf.basic.BasicScrollBarUI;
+import javax.swing.plaf.basic.BasicSplitPaneUI;
+import javax.swing.plaf.basic.BasicSplitPaneDivider;
 import java.awt.*;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.*;
@@ -228,10 +231,115 @@ final class Dashboard extends JFrame {
     }
     private static JScrollPane scroll(Component c){
         JScrollPane s=new JScrollPane(c);
-        s.setBackground(CARD);
+        s.setBackground(BG);
         s.getViewport().setBackground(CARD);
         s.setBorder(BorderFactory.createLineBorder(new Color(80,35,46)));
+        JPanel corner = new JPanel();
+        corner.setBackground(BG);
+        s.setCorner(JScrollPane.LOWER_RIGHT_CORNER, corner);
+        styleScrollBar(s.getVerticalScrollBar());
+        styleScrollBar(s.getHorizontalScrollBar());
         return s;
+    }
+
+    /** Минималистичная полоса прокрутки: тёмная дорожка и тонкий красный ползунок. */
+    private static void styleScrollBar(JScrollBar bar) {
+        bar.setOpaque(true);
+        bar.setBackground(BG);
+        bar.setForeground(RED);
+        bar.setUnitIncrement(24);
+        bar.setBlockIncrement(120);
+        bar.setUI(new BasicScrollBarUI() {
+            @Override
+            protected void configureScrollBarColors() {
+                thumbColor = RED;
+                thumbDarkShadowColor = RED;
+                thumbHighlightColor = RED;
+                thumbLightShadowColor = RED;
+                trackColor = BG;
+                trackHighlightColor = BG;
+            }
+
+            @Override
+            protected JButton createDecreaseButton(int orientation) {
+                return emptyScrollButton();
+            }
+
+            @Override
+            protected JButton createIncreaseButton(int orientation) {
+                return emptyScrollButton();
+            }
+
+            @Override
+            protected void paintTrack(Graphics g, JComponent component, Rectangle bounds) {
+                g.setColor(BG);
+                g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+            }
+
+            @Override
+            protected void paintThumb(Graphics g, JComponent component, Rectangle bounds) {
+                if (bounds.isEmpty() || !scrollbar.isEnabled()) return;
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(RED);
+                if (scrollbar.getOrientation() == JScrollBar.VERTICAL) {
+                    int width = Math.max(4, bounds.width - 4);
+                    int height = Math.max(12, bounds.height - 4);
+                    g2.fillRoundRect(bounds.x + 2, bounds.y + 2, width, height, 6, 6);
+                } else {
+                    int width = Math.max(12, bounds.width - 4);
+                    int height = Math.max(4, bounds.height - 4);
+                    g2.fillRoundRect(bounds.x + 2, bounds.y + 2, width, height, 6, 6);
+                }
+                g2.dispose();
+            }
+        });
+        if (bar.getOrientation() == JScrollBar.VERTICAL) {
+            bar.setPreferredSize(new Dimension(10, 48));
+        } else {
+            bar.setPreferredSize(new Dimension(48, 10));
+        }
+    }
+
+    private static JButton emptyScrollButton() {
+        JButton button = new JButton();
+        button.setFocusable(false);
+        button.setOpaque(false);
+        button.setBorderPainted(false);
+        button.setContentAreaFilled(false);
+        button.setPreferredSize(new Dimension(0, 0));
+        button.setMinimumSize(new Dimension(0, 0));
+        button.setMaximumSize(new Dimension(0, 0));
+        return button;
+    }
+
+    /** Убирает системный светлый grip у разделителя и оставляет тонкую красную линию. */
+    private static void styleSplitDivider(JSplitPane split) {
+        split.setUI(new BasicSplitPaneUI() {
+            @Override
+            public BasicSplitPaneDivider createDefaultDivider() {
+                return new BasicSplitPaneDivider(this) {
+                    @Override
+                    public void paint(Graphics g) {
+                        Graphics2D g2 = (Graphics2D) g.create();
+                        g2.setColor(BG);
+                        g2.fillRect(0, 0, getWidth(), getHeight());
+                        g2.setColor(RED);
+                        if (split.getOrientation() == JSplitPane.VERTICAL_SPLIT) {
+                            g2.fillRect(0, Math.max(0, getHeight() / 2), getWidth(), 1);
+                        } else {
+                            g2.fillRect(Math.max(0, getWidth() / 2), 0, 1, getHeight());
+                        }
+                        g2.dispose();
+                    }
+                };
+            }
+        });
+        split.setBackground(BG);
+        split.setOpaque(true);
+        split.setBorder(null);
+        split.setDividerSize(7);
+        split.setOneTouchExpandable(false);
     }
 
     private JPanel home(){JPanel p=page("Обзор сети","Dimcoin · Proof-of-Work · SHA-256");
@@ -252,7 +360,7 @@ final class Dashboard extends JFrame {
         a.add(card("Вычисления по MPI rank",scroll(table(rankModel))));p.add(a);return p;}
     private JPanel explorer(){JPanel p=page("Обозреватель блокчейна","Выбери блок для просмотра заголовка, Merkle root и транзакций.");
         JPanel a=new JPanel(new BorderLayout(0,10));a.add(buttons(verify),BorderLayout.NORTH);
-        detail.setFont(new Font("Monospaced",Font.PLAIN,12));styleTextArea(detail);JSplitPane split=new JSplitPane(JSplitPane.VERTICAL_SPLIT,scroll(blockTable),scroll(detail));split.setResizeWeight(.52);split.setBorder(null);split.setBackground(BG);a.add(split);p.add(a);return p;}
+        detail.setFont(new Font("Monospaced",Font.PLAIN,12));styleTextArea(detail);JSplitPane split=new JSplitPane(JSplitPane.VERTICAL_SPLIT,scroll(blockTable),scroll(detail));split.setResizeWeight(.52);styleSplitDivider(split);a.add(split);p.add(a);return p;}
     private static Ledger.Wallet selected(JComboBox<Ledger.Wallet> c){return (Ledger.Wallet)c.getSelectedItem();}
     private static Ledger.Wallet requireWallet(JComboBox<Ledger.Wallet> c){var w=selected(c);if(w==null)throw new IllegalArgumentException("Сначала создай кошелёк");return w;}
     private void reload(JComboBox<Ledger.Wallet> c){var old=selected(c);c.removeAllItems();for(var w:ledger.wallets)c.addItem(w);if(old!=null)c.setSelectedItem(old);}
