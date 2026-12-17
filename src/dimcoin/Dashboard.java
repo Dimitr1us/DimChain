@@ -3,6 +3,8 @@ package dimcoin;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.*;
@@ -83,54 +85,79 @@ final class Dashboard extends JFrame {
         // Явно задаём цвета компонентам, созданным до применения UIManager.
         styleInput(address); styleInput(target); styleInput(amount); styleInput(walletName);
         styleCombo(wallet); styleCombo(sender); styleCombo(recipient); styleCombo(miner);
-        walletInfo.setForeground(TEXT);
-        miningState.setForeground(TEXT);
+        walletInfo.setForeground(RED);
+        walletInfo.setFont(new Font("SansSerif", Font.BOLD, 13));
+        miningState.setForeground(RED);
+        miningState.setFont(new Font("SansSerif", Font.BOLD, 13));
         status.setForeground(MUTED);
+        styleTextArea(detail);
         refresh();
     }
     private static void styleInput(JTextField field) {
-        field.setBackground(Color.WHITE);
-        field.setForeground(Color.BLACK);
-        field.setCaretColor(Color.BLACK);
-        field.setSelectionColor(new Color(190,205,225));
-        field.setSelectedTextColor(Color.BLACK);
-        field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(185,185,190)),
-                new EmptyBorder(5,7,5,7)));
         field.setOpaque(true);
+        field.setBackground(BG);
+        field.setForeground(TEXT);
+        field.setCaretColor(RED);
+        field.setSelectionColor(new Color(105, 30, 44));
+        field.setSelectedTextColor(Color.WHITE);
+        field.setDisabledTextColor(MUTED);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(RED, 1),
+                new EmptyBorder(6, 8, 6, 8)));
     }
     private static void styleCombo(JComboBox<Ledger.Wallet> combo) {
-        combo.setBackground(Color.WHITE);
-        combo.setForeground(Color.BLACK);
-        combo.setBorder(BorderFactory.createLineBorder(new Color(185,185,190)));
+        combo.setOpaque(true);
+        combo.setBackground(BG);
+        combo.setForeground(TEXT);
+        combo.setBorder(BorderFactory.createLineBorder(RED, 1));
+        combo.setFocusable(true);
         combo.setRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list, Object value,
                     int index, boolean selected, boolean focused) {
                 JLabel cell = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focused);
                 cell.setOpaque(true);
-                cell.setBackground(selected ? new Color(190,205,225) : Color.WHITE);
-                cell.setForeground(Color.BLACK);
-                cell.setBorder(new EmptyBorder(4,6,4,6));
+                cell.setBackground(selected ? new Color(105, 30, 44) : BG);
+                cell.setForeground(TEXT);
+                cell.setBorder(new EmptyBorder(5, 7, 5, 7));
+                list.setBackground(BG);
+                list.setForeground(TEXT);
+                list.setSelectionBackground(new Color(105, 30, 44));
+                list.setSelectionForeground(Color.WHITE);
                 return cell;
             }
         });
+    }
+    private static void styleTextArea(JTextArea area) {
+        area.setOpaque(true);
+        area.setBackground(CARD);
+        area.setForeground(TEXT);
+        area.setCaretColor(RED);
+        area.setSelectionColor(new Color(105, 30, 44));
+        area.setSelectedTextColor(Color.WHITE);
+        area.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(RED, 1),
+                new EmptyBorder(8, 9, 8, 9)));
     }
     private void finishClose(){ queue.add(new Main.Job(null,cancel)); dispose(); }
     private static void style(){
         UIManager.put("Panel.background",BG); UIManager.put("Label.foreground",TEXT);
         UIManager.put("Button.background",RED); UIManager.put("Button.foreground",TEXT);
         UIManager.put("ToggleButton.select",RED); UIManager.put("ToggleButton.background",FIELD);
-        // Поля ввода — нейтральные белые, с чёрным текстом и простой квадратной рамкой.
-        UIManager.put("TextField.background",Color.WHITE); UIManager.put("TextField.foreground",Color.BLACK);
-        UIManager.put("TextField.caretForeground",Color.BLACK);
-        UIManager.put("TextField.selectionBackground",new Color(190,205,225));
-        UIManager.put("TextField.selectionForeground",Color.BLACK);
-        UIManager.put("TextArea.background",CARD); UIManager.put("TextArea.foreground",TEXT); UIManager.put("TextArea.caretForeground",TEXT);
-        UIManager.put("ComboBox.background",Color.WHITE); UIManager.put("ComboBox.foreground",Color.BLACK);
-        UIManager.put("ComboBox.selectionBackground",new Color(190,205,225));
-        UIManager.put("ComboBox.selectionForeground",Color.BLACK);
-        UIManager.put("Table.background",CARD); UIManager.put("Table.foreground",TEXT); UIManager.put("Table.selectionBackground",new Color(112,29,46));
-        UIManager.put("Table.selectionForeground",TEXT); UIManager.put("TableHeader.background",FIELD); UIManager.put("TableHeader.foreground",TEXT);
+        // Поля ввода — тёмные, с контрастным текстом и красной квадратной рамкой.
+        UIManager.put("TextField.background",BG); UIManager.put("TextField.foreground",TEXT);
+        UIManager.put("TextField.caretForeground",RED);
+        UIManager.put("TextField.selectionBackground",new Color(105,30,44));
+        UIManager.put("TextField.selectionForeground",Color.WHITE);
+        UIManager.put("TextArea.background",CARD); UIManager.put("TextArea.foreground",TEXT); UIManager.put("TextArea.caretForeground",RED);
+        UIManager.put("ComboBox.background",BG); UIManager.put("ComboBox.foreground",TEXT);
+        UIManager.put("ComboBox.selectionBackground",new Color(105,30,44));
+        UIManager.put("ComboBox.selectionForeground",Color.WHITE);
+        UIManager.put("List.background",BG); UIManager.put("List.foreground",TEXT);
+        UIManager.put("List.selectionBackground",new Color(105,30,44)); UIManager.put("List.selectionForeground",Color.WHITE);
+        UIManager.put("ComboBox.buttonBackground",BG); UIManager.put("ComboBox.disabledBackground",BG);
+        UIManager.put("ComboBox.disabledForeground",MUTED); UIManager.put("ComboBox.buttonDarkShadow",RED);
+        UIManager.put("Table.background",CARD); UIManager.put("Table.foreground",TEXT); UIManager.put("Table.selectionBackground",new Color(105,30,44));
+        UIManager.put("Table.selectionForeground",Color.WHITE); UIManager.put("TableHeader.background",FIELD); UIManager.put("TableHeader.foreground",TEXT);
         UIManager.put("ScrollPane.background",CARD); UIManager.put("Viewport.background",CARD);
         UIManager.put("OptionPane.background",CARD); UIManager.put("OptionPane.messageForeground",TEXT);
         UIManager.put("Button.disabledText",MUTED);
@@ -138,7 +165,13 @@ final class Dashboard extends JFrame {
     private static JPanel vertical(){JPanel p=new JPanel();p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));p.setBackground(BG);return p;}
     private static JLabel metric(){ JLabel l=new JLabel("—"); l.setFont(new Font("SansSerif",Font.BOLD,25));l.setForeground(TEXT);return l;}
     private static JButton button(String name){JButton b=new JButton(name);b.setBackground(RED);b.setForeground(Color.WHITE);b.setFocusPainted(false);b.setFont(new Font("SansSerif",Font.BOLD,14));b.setBorder(new EmptyBorder(10,18,10,18));return b;}
-    private static JLabel label(String s){JLabel l=new JLabel(s);l.setForeground(MUTED);l.setFont(new Font("SansSerif",Font.PLAIN,13));return l;}
+    private static JLabel label(String s){
+        JLabel l=new JLabel(s);
+        boolean accent = "Баланс".equals(s) || "Состояние".equals(s);
+        l.setForeground(accent ? RED : MUTED);
+        l.setFont(new Font("SansSerif", accent ? Font.BOLD : Font.PLAIN, 13));
+        return l;
+    }
     private JPanel page(String heading,String sub){JPanel p=new JPanel(new BorderLayout(0,22));p.setBackground(BG);p.setBorder(new EmptyBorder(26,30,26,30));JPanel h=vertical();JLabel title=new JLabel(heading);title.setFont(new Font("SansSerif",Font.BOLD,32));h.add(title);h.add(Box.createVerticalStrut(5));h.add(label(sub));p.add(h,BorderLayout.NORTH);return p;}
     private static JPanel card(String title,JComponent body){JPanel p=new JPanel(new BorderLayout(0,9));p.setBackground(CARD);p.setBorder(new EmptyBorder(18,18,18,18));p.add(label(title),BorderLayout.NORTH);p.add(body,BorderLayout.CENTER);return p;}
     private static JPanel metrics(String[] names,JComponent[] vals){JPanel p=new JPanel(new GridLayout(1,names.length,12,0));p.setOpaque(false);for(int i=0;i<names.length;i++)p.add(card(names[i],vals[i]));p.setMaximumSize(new Dimension(Integer.MAX_VALUE,100));return p;}
@@ -146,14 +179,66 @@ final class Dashboard extends JFrame {
         for(int i=0;i<items.length;i+=2){c.gridy=i/2;c.gridx=0;c.weightx=0;p.add(label((String)items[i]),c);c.gridx=1;c.weightx=1;p.add((Component)items[i+1],c);}return p;}
     private static JPanel buttons(JComponent... cs){JPanel p=new JPanel(new FlowLayout(FlowLayout.LEFT,8,4));p.setOpaque(false);for(var c:cs)p.add(c);return p;}
     private static DefaultTableModel model(String... cols){return new DefaultTableModel(cols,0){@Override public boolean isCellEditable(int r,int c){return false;}};}
-    private static JTable table(DefaultTableModel m){JTable t=new JTable(m);t.setRowHeight(29);t.setShowVerticalLines(false);t.setGridColor(FIELD);t.getTableHeader().setReorderingAllowed(false);t.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);return t;}
-    private static JScrollPane scroll(Component c){JScrollPane s=new JScrollPane(c);s.setBorder(BorderFactory.createEmptyBorder());return s;}
+    private static JTable table(DefaultTableModel m){
+        JTable t=new JTable(m);
+        t.setOpaque(true);
+        t.setBackground(CARD);
+        t.setForeground(TEXT);
+        t.setSelectionBackground(new Color(105,30,44));
+        t.setSelectionForeground(Color.WHITE);
+        t.setRowHeight(29);
+        t.setShowVerticalLines(false);
+        t.setGridColor(new Color(65,39,47));
+        t.setFillsViewportHeight(true);
+        t.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override public Component getTableCellRendererComponent(JTable table, Object value,
+                    boolean selected, boolean focused, int row, int column) {
+                JLabel cell = (JLabel) super.getTableCellRendererComponent(
+                        table, value, selected, focused, row, column);
+                cell.setOpaque(true);
+                cell.setBackground(selected ? new Color(105,30,44) : CARD);
+                cell.setForeground(Color.WHITE);
+                cell.setBorder(new EmptyBorder(0, 7, 0, 7));
+                return cell;
+            }
+        });
+        JTableHeader header = t.getTableHeader();
+        header.setReorderingAllowed(false);
+        header.setOpaque(true);
+        header.setBackground(FIELD);
+        header.setForeground(TEXT);
+        header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, RED));
+        header.setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override public Component getTableCellRendererComponent(JTable table, Object value,
+                    boolean selected, boolean focused, int row, int column) {
+                JLabel cell = (JLabel) super.getTableCellRendererComponent(
+                        table, value, selected, focused, row, column);
+                cell.setOpaque(true);
+                cell.setBackground(FIELD);
+                cell.setForeground(TEXT);
+                cell.setHorizontalAlignment(SwingConstants.CENTER);
+                cell.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 1, new Color(65,39,47)),
+                        new EmptyBorder(4, 6, 4, 6)));
+                return cell;
+            }
+        });
+        return t;
+    }
+    private static JScrollPane scroll(Component c){
+        JScrollPane s=new JScrollPane(c);
+        s.setBackground(CARD);
+        s.getViewport().setBackground(CARD);
+        s.setBorder(BorderFactory.createLineBorder(new Color(80,35,46)));
+        return s;
+    }
 
     private JPanel home(){JPanel p=page("Обзор сети","Dimcoin · Proof-of-Work · SHA-256");
         JPanel stack=vertical();stack.add(metrics(new String[]{"Баланс кошельков, DMC","Эмиссия, DMC","Блоки","Следующая награда, DMC"},new JComponent[]{balance,issued,blocks,reward}));
         stack.add(Box.createVerticalStrut(18));
         JTextArea about=new JTextArea("Dimcoin — локальный учебный блокчейн.\n\n1. Создай кошелёк.\n2. В разделе «Майнинг» выбери кошелёк и добудь первый блок.\n3. Создай второй кошелёк и отправь перевод.\n4. Добудь следующий блок, чтобы подтвердить транзакцию.\n\nСложность: 4 ведущих нуля. Комиссия: 0.10 DMC. Халвинг через каждые 100 блоков.");
-        about.setEditable(false);about.setFont(new Font("SansSerif",Font.PLAIN,16));about.setLineWrap(true);about.setWrapStyleWord(true);
+        about.setEditable(false);about.setFont(new Font("SansSerif",Font.PLAIN,16));about.setLineWrap(true);about.setWrapStyleWord(true);styleTextArea(about);
         stack.add(card("Как начать",about));stack.add(Box.createVerticalGlue());p.add(stack);return p;}
     private JPanel walletPage(){JPanel p=page("Кошельки","ECDSA · secp256r1 · локальные ключи");
         JPanel a=vertical();a.add(card("Новый кошелёк",fields("Название",walletName,"",create)));a.add(Box.createVerticalStrut(16));
@@ -167,7 +252,7 @@ final class Dashboard extends JFrame {
         a.add(card("Вычисления по MPI rank",scroll(table(rankModel))));p.add(a);return p;}
     private JPanel explorer(){JPanel p=page("Обозреватель блокчейна","Выбери блок для просмотра заголовка, Merkle root и транзакций.");
         JPanel a=new JPanel(new BorderLayout(0,10));a.add(buttons(verify),BorderLayout.NORTH);
-        detail.setFont(new Font("Monospaced",Font.PLAIN,12));JSplitPane split=new JSplitPane(JSplitPane.VERTICAL_SPLIT,scroll(blockTable),scroll(detail));split.setResizeWeight(.52);split.setBorder(null);a.add(split);p.add(a);return p;}
+        detail.setFont(new Font("Monospaced",Font.PLAIN,12));styleTextArea(detail);JSplitPane split=new JSplitPane(JSplitPane.VERTICAL_SPLIT,scroll(blockTable),scroll(detail));split.setResizeWeight(.52);split.setBorder(null);split.setBackground(BG);a.add(split);p.add(a);return p;}
     private static Ledger.Wallet selected(JComboBox<Ledger.Wallet> c){return (Ledger.Wallet)c.getSelectedItem();}
     private static Ledger.Wallet requireWallet(JComboBox<Ledger.Wallet> c){var w=selected(c);if(w==null)throw new IllegalArgumentException("Сначала создай кошелёк");return w;}
     private void reload(JComboBox<Ledger.Wallet> c){var old=selected(c);c.removeAllItems();for(var w:ledger.wallets)c.addItem(w);if(old!=null)c.setSelectedItem(old);}
