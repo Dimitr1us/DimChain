@@ -80,16 +80,55 @@ final class Dashboard extends JFrame {
         verify.addActionListener(e->action(()->{ledger.validate(); JOptionPane.showMessageDialog(this,"Цепочка, подписи, балансы и мемпул корректны.");}));
         blockTable.getSelectionModel().addListSelectionListener(e->{if(!e.getValueIsAdjusting()) showBlock();});
         addWindowListener(new WindowAdapter(){@Override public void windowClosing(WindowEvent e){closing=true;if(busy){cancel.set(true);stop.setEnabled(false);status.setText("Завершение майнинга…");}else finishClose();}});
+        // Явно задаём цвета компонентам, созданным до применения UIManager.
+        styleInput(address); styleInput(target); styleInput(amount); styleInput(walletName);
+        styleCombo(wallet); styleCombo(sender); styleCombo(recipient); styleCombo(miner);
+        walletInfo.setForeground(TEXT);
+        miningState.setForeground(TEXT);
+        status.setForeground(MUTED);
         refresh();
+    }
+    private static void styleInput(JTextField field) {
+        field.setBackground(Color.WHITE);
+        field.setForeground(Color.BLACK);
+        field.setCaretColor(Color.BLACK);
+        field.setSelectionColor(new Color(190,205,225));
+        field.setSelectedTextColor(Color.BLACK);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(185,185,190)),
+                new EmptyBorder(5,7,5,7)));
+        field.setOpaque(true);
+    }
+    private static void styleCombo(JComboBox<Ledger.Wallet> combo) {
+        combo.setBackground(Color.WHITE);
+        combo.setForeground(Color.BLACK);
+        combo.setBorder(BorderFactory.createLineBorder(new Color(185,185,190)));
+        combo.setRenderer(new DefaultListCellRenderer() {
+            @Override public Component getListCellRendererComponent(JList<?> list, Object value,
+                    int index, boolean selected, boolean focused) {
+                JLabel cell = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focused);
+                cell.setOpaque(true);
+                cell.setBackground(selected ? new Color(190,205,225) : Color.WHITE);
+                cell.setForeground(Color.BLACK);
+                cell.setBorder(new EmptyBorder(4,6,4,6));
+                return cell;
+            }
+        });
     }
     private void finishClose(){ queue.add(new Main.Job(null,cancel)); dispose(); }
     private static void style(){
         UIManager.put("Panel.background",BG); UIManager.put("Label.foreground",TEXT);
         UIManager.put("Button.background",RED); UIManager.put("Button.foreground",TEXT);
         UIManager.put("ToggleButton.select",RED); UIManager.put("ToggleButton.background",FIELD);
-        UIManager.put("TextField.background",FIELD); UIManager.put("TextField.foreground",TEXT); UIManager.put("TextField.caretForeground",TEXT);
+        // Поля ввода — нейтральные белые, с чёрным текстом и простой квадратной рамкой.
+        UIManager.put("TextField.background",Color.WHITE); UIManager.put("TextField.foreground",Color.BLACK);
+        UIManager.put("TextField.caretForeground",Color.BLACK);
+        UIManager.put("TextField.selectionBackground",new Color(190,205,225));
+        UIManager.put("TextField.selectionForeground",Color.BLACK);
         UIManager.put("TextArea.background",CARD); UIManager.put("TextArea.foreground",TEXT); UIManager.put("TextArea.caretForeground",TEXT);
-        UIManager.put("ComboBox.background",FIELD); UIManager.put("ComboBox.foreground",TEXT);
+        UIManager.put("ComboBox.background",Color.WHITE); UIManager.put("ComboBox.foreground",Color.BLACK);
+        UIManager.put("ComboBox.selectionBackground",new Color(190,205,225));
+        UIManager.put("ComboBox.selectionForeground",Color.BLACK);
         UIManager.put("Table.background",CARD); UIManager.put("Table.foreground",TEXT); UIManager.put("Table.selectionBackground",new Color(112,29,46));
         UIManager.put("Table.selectionForeground",TEXT); UIManager.put("TableHeader.background",FIELD); UIManager.put("TableHeader.foreground",TEXT);
         UIManager.put("ScrollPane.background",CARD); UIManager.put("Viewport.background",CARD);
